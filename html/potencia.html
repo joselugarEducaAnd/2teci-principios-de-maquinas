@@ -55,7 +55,7 @@
 <h4>Unidades de Potencia</h4>
 <p>En el <strong>S.I.</strong> la potencia se mide en <strong>vatios (1 W= 1 J/s)</strong></p>
 <p>Cuando tratamos con <strong>potencia mecánica</strong>, es habitual también se utiliza el <strong><strong>caballo de vapor (CV) (1 CV = 735,5 W)</strong></strong></p>
-<div class="marco marco-actividad"><p><strong>Ejercicio 13:</strong> Una escalera mecánica de unos grandes almacenes se diseña para poder transportar a 9000 personas por hora a una velocidad constante de 25 m/min, salvando un desnivel entre pisos de 5 m. Determina la potencia media necesaria que debe suministrar el motor, suponiendo que las personas tienen un peso medio de 75 kg.</p>
+<div class="marco marco-actividad"><p><strong>Ejercicio 13:</strong> Una escalera mecánica de unos grandes almacenes se diseña para poder transportar a 9000 personas por hora a una velocidad constante de 25 m/min, salvando un desnivel entre pisos de 5 m. Determina la potencia media necesaria que debe suministrar el motor, suponiendo que las personas tienen una masa media de 75 kg.</p>
 <p><strong>Ejercicio 14:</strong> Deseamos elevar un cuerpo con un motor de 250 W de potencia. Si con esa potencia el cuerpo asciende 15 m en 3 segundos, determina la masa del cuerpo.</p></div>
 </div>
 </div>
@@ -71,7 +71,7 @@
 <p class="formula-bloque">\[P=\frac{dW}{dt}=\frac{M \cdot d\theta }{dt}=M \cdot\frac{ d\theta }{dt}=M\cdot \omega \]</p>
 <div class="marco-formula"><p class="formula-bloque">\[P=M\cdot \omega\]</p></div>
 <p>En esta expresión, si expresamos M en <strong>N·m</strong> y ω en <strong>rad/s</strong>, la potencia vendrá́ dada en <strong>vatios (W)</strong>.</p>
-<p>Habitualmente en ingeniería, al estudiar las máquinas no manejamos la velocidad angular sino la <strong>frecuencia de giro (n)</strong>. Además, no la expresamos en hercios (Hz) sino en <strong>revoluciones por minuto (rpm). </strong>La relación entre ambas magnitudes es la siguiente:</p>
+<p>Habitualmente en ingeniería, al estudiar las máquinas no manejamos la velocidad angular sino la <strong>frecuencia de giro (n)</strong>. Además, no la expresamos en hercios (Hz) sino en <strong>revoluciones por minuto (rpm).</strong> Ojo: esta <em>n</em> no tiene nada que ver con la <em>n</em> de moles de los gases; por el contexto sabrás cuál es. La relación entre ambas magnitudes es la siguiente:</p>
 <div class="marco-formula"><p class="formula-bloque">\[ \omega = \frac{2\pi \cdot n}{60}\]</p></div>
 <p>Y si el punto que gira está a una distancia <strong>r</strong> del eje, su <strong>velocidad lineal</strong> se relaciona con la angular de esta forma:</p>
 <div class="marco-formula"><p class="formula-bloque">\[v=\omega \cdot r\]</p></div>
@@ -110,7 +110,7 @@
 <p>En ocasiones, es posible que la presión te la den en otras unidades y tienes que saber convertirlas a pascales:</p>
 <ul>
 <li><strong>bares (bar): 1 bar = 10<sup>5</sup> Pa</strong></li>
-<li><strong>kilogramos-fuerza por centímetro cuadrado (kg/cm<sup>2</sup>): 1 kg/cm<sup>2</sup> = 98100 Pa</strong></li>
+<li><strong>kilopondios por centímetro cuadrado (kp/cm<sup>2</sup>, que también verás escrito kg/cm<sup>2</sup>): 1 kp/cm<sup>2</sup> = 98 100 Pa</strong></li>
 <li><strong>atmósferas (atm): 1 atm = 101325 Pa</strong></li>
 <li>milímetros de mercurio (mmHg): 1 atm = 760 mmHg</li>
 <li>libras por pulgada cuadrada (psi): 1 psi = 6894,76 Pa</li>
@@ -144,9 +144,9 @@
 <p>Cuando tenemos corriente alterna, tanto el voltaje como la intensidad de corriente van cambiando continuamente sus valores. En concreto, fluctúan entre un valor máximo y ese mismo valor negativo con una oscilación armónica. Si representamos una onda de tensión o una de intensidad frente al tiempo, obtenemos algo como esto:</p>
 <p><img alt="Onda senoidal de tensión o de intensidad representada frente al tiempo." src="../content/resources/senoide.png" width="400" height="248" style="display: block; margin-left: auto; margin-right: auto;"></p>
 <p>En general, las ondas de tensión y de intensidad no van "a la vez" (en fase), sino que tienen un <strong>desfase</strong> entre ellas, dependiendo del tipo de dispositivos que haya en el circuito.</p>
-<p><img alt="Ondas senoidales de tensión V e intensidad I desfasadas un ángulo φ." src="../content/resources/desfase_VI.jpeg" width="500" height="431" style="display: block; margin-left: auto; margin-right: auto;">El desfase influye en la cantidad de potencia eléctrica que realmente se puede convertir en algo útil. Esa potencia útil se denomina <strong>potencia activa</strong> y tiene la siguiente expresión:</p>
+<p><img alt="Ondas senoidales de tensión V e intensidad I desfasadas un ángulo φ." src="../content/resources/desfase_VI.jpeg" width="500" height="431" style="display: block; margin-left: auto; margin-right: auto;">El desfase influye en la cantidad de potencia eléctrica que el receptor transforma de verdad en trabajo, calor o luz. Esa potencia se denomina <strong>potencia activa</strong> y tiene la siguiente expresión (no la confundas con la potencia útil de una máquina: en un motor, la potencia activa es la que absorbe de la red, y la útil, la que da en el eje):</p>
 <div class="marco-formula"><p class="formula-bloque">\[P_{E}=V\cdot I\cdot \cos \varphi\]</p></div>
-<p>siendo φ el <strong>ángulo de desfase que presentan la corriente eléctrica y la tensión de&nbsp;</strong><strong>alimentación</strong>.&nbsp;<strong>Al coseno de dicho ángulo se le denomina <span style="text-decoration: underline;">factor de potencia</span></strong><span style="text-decoration: underline;">,</span> por ser precisamente el factor de toda la potencia (V·I) que puede ser útil.</p>
+<p>siendo φ el <strong>ángulo de desfase que presentan la corriente eléctrica y la tensión de&nbsp;</strong><strong>alimentación</strong>.&nbsp;<strong>Al coseno de dicho ángulo se le denomina <span style="text-decoration: underline;">factor de potencia</span></strong><span style="text-decoration: underline;">,</span> por ser precisamente el factor de toda la potencia (V·I) que el receptor aprovecha.</p>
 <p>En el caso de un sistema eléctrico <strong>trifásico equilibrado</strong>, la <strong>potencia activa</strong> vendrá expresada por:</p>
 <div class="marco-formula"><p class="formula-bloque">\[P_{E}=\sqrt{3}\cdot V\cdot I\cdot \cos \varphi\]</p></div>
 </div>
