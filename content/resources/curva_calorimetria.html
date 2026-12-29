@@ -58,6 +58,7 @@
   .nota{margin:10px 18px 16px;color:var(--muted);font-size:.8rem;line-height:1.5}
   svg{display:block;width:100%;height:auto}
   [hidden]{display:none !important}
+  @media (max-width:560px){.badge{display:none} .escena{padding:10px 4px} .panel{padding:14px 12px}#graf text,#mezcla text{font-size:15px}}
 </style>
 </head>
 <body>
@@ -133,7 +134,7 @@
         <p class="nota" id="bPie"></p>
       </div>
       <div class="panel">
-        <p class="formula">m₁ · c₁ · (T<sub>eq</sub> − T₁) + m₂ · c₂ · (T<sub>eq</sub> − T₂) = 0</p>
+        <p class="formula"><strong>Calor cedido = calor absorbido</strong><br>Cada uno se calcula con Q = m · c · ΔT</p>
         <div class="campo">
           <label for="bS1">Cuerpo 1</label>
           <select id="bS1">
@@ -234,7 +235,7 @@ if (typeof module !== "undefined" && module.exports){
 /* ---------- interfaz ---------- */
 if (typeof document !== "undefined") (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var num = function(x,d){ return x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}); };
+  var num = function(x,d){ return x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\./g,"\u00a0"); };
   var kJ = function(j,d){ return num(j/1000, d===undefined?0:d)+" kJ"; };
 
   /* ---- modo A ---- */
@@ -248,7 +249,7 @@ if (typeof document !== "undefined") (function(){
   }
 
   function dibujarA(p, r){
-    var W=520, H=320, ml=54, mr=16, mt=14, mb=40;
+    var W=innerWidth<560?330:520; $("graf").setAttribute("viewBox","0 0 "+W+" 320"); var H=320, ml=54, mr=(W<400?24:16), mt=14, mb=40;
     var x0=ml, x1=W-mr, y0=H-mb, y1=mt;
     var Qmax = 2000000;                                  // el tope del deslizador, en J
     /* el eje de temperaturas crece con lo que haya que representar: si no, el vapor
@@ -259,7 +260,7 @@ if (typeof document !== "undefined") (function(){
 
     var g = ['<rect x="'+x0+'" y="'+y1+'" width="'+(x1-x0)+'" height="'+(y0-y1)+'" fill="#fbfbfe" stroke="#d6dbe5"/>'];
     /* rejilla y rótulos de temperatura */
-    var ticks = [-40,0,40,100,160].filter(function(T){ return T <= Tmax; });
+    var ticks = Tmax > 400 ? [0,Tmax/2] : [-40,0,40,100,160].filter(function(T){ return T <= Tmax; });
     if (Tmax > 160) ticks.push(Tmax);
     ticks.forEach(function(T){
       var y = py(T);
@@ -343,7 +344,7 @@ if (typeof document !== "undefined") (function(){
       /* los metales se modelan solo en estado sólido: hay que decirlo en cuanto se
          pasa de su temperatura de fusión, o el resultado parece válido y no lo es */
       av.hidden = false;
-      av.textContent = "Ojo: " + s.etq.toLowerCase() + " funde a " + num(s.Tfus,0)
+      av.textContent = "Ojo: el " + s.etq.toLowerCase() + " funde a " + num(s.Tfus,0)
         + " °C. Por encima de esa temperatura este cálculo deja de valer, porque aquí los"
         + " metales se tratan siempre como sólidos.";
     } else { av.hidden = true; }
@@ -362,7 +363,9 @@ if (typeof document !== "undefined") (function(){
   function dibujarB(p, r){
     var g = [], y = function(T){ return 250 - 190*T/100; };
     /* dos termómetros y la línea de equilibrio */
-    [[130, p.m1, p.T1, r.etq1, "#2f6fb0"], [390, p.m2, p.T2, r.etq2, "#b23b3b"]].forEach(function(c){
+    var est=innerWidth<560, xa=est?75:130, xb=est?245:390;
+    $("mezcla").setAttribute("viewBox","0 0 "+(est?345:520)+" 300");
+    [[xa, p.m1, p.T1, r.etq1, "#2f6fb0"], [xb, p.m2, p.T2, r.etq2, "#b23b3b"]].forEach(function(c){
       var x = c[0];
       g.push('<rect x="'+(x-34)+'" y="'+y(100).toFixed(1)+'" width="68" height="'+(250-y(100)).toFixed(1)+'" fill="#fbfbfe" stroke="#d6dbe5" rx="8"/>');
       g.push('<rect x="'+(x-34)+'" y="'+y(c[2]).toFixed(1)+'" width="68" height="'+(250-y(c[2])).toFixed(1)+'" fill="'+c[4]+'" opacity="0.28" rx="8"/>');
@@ -370,9 +373,9 @@ if (typeof document !== "undefined") (function(){
       g.push('<text x="'+x+'" y="'+(y(c[2])-8).toFixed(1)+'" font-size="13" text-anchor="middle" fill="#24313a" stroke="#fff" stroke-width="4" paint-order="stroke">'+c[2]+' °C</text>');
       g.push('<text x="'+x+'" y="272" font-size="12" text-anchor="middle" fill="#5d6b74">'+c[3]+' · '+num(c[1],1)+' kg</text>');
     });
-    g.push('<line x1="60" y1="'+y(r.Teq).toFixed(1)+'" x2="460" y2="'+y(r.Teq).toFixed(1)+'" stroke="#e67e22" stroke-width="3" stroke-dasharray="7 5"/>');
-    g.push('<text x="470" y="'+(y(r.Teq)+4).toFixed(1)+'" font-size="13" fill="#8a4f12">T eq</text>');
-    g.push('<text x="260" y="'+(y(r.Teq)-10).toFixed(1)+'" font-size="14" text-anchor="middle" font-weight="700" fill="#8a4f12">'+num(r.Teq,1)+' °C</text>');
+    g.push('<line x1="'+(est?20:60)+'" y1="'+y(r.Teq).toFixed(1)+'" x2="'+(est?300:460)+'" y2="'+y(r.Teq).toFixed(1)+'" stroke="#e67e22" stroke-width="3" stroke-dasharray="7 5"/>');
+    g.push('<text x="'+(est?304:470)+'" y="'+(y(r.Teq)+4).toFixed(1)+'" font-size="13" fill="#8a4f12">T eq</text>');
+    g.push('<text x="'+(est?160:260)+'" y="'+(y(r.Teq)-10).toFixed(1)+'" font-size="14" text-anchor="middle" font-weight="700" fill="#8a4f12">'+num(r.Teq,1)+' °C</text>');
     $("mezcla").innerHTML = g.join("");
   }
 
@@ -411,7 +414,16 @@ if (typeof document !== "undefined") (function(){
     $(id).addEventListener("change", pintarB);
   });
 
+  window.addEventListener("resize", function(){ if ($("modoB").hidden) pintarA(); else pintarB(); });
   pintarA();
+})();
+</script>
+<script>
+(function(){
+  var lab=document.querySelector(".lab");
+  function ajustar(){ try{ var f=window.frameElement; if(f && lab.offsetHeight) f.style.height=(lab.offsetHeight+30)+"px"; }catch(e){} }
+  if(window.ResizeObserver) new ResizeObserver(ajustar).observe(lab);
+  window.addEventListener("load",ajustar);
 })();
 </script>
 </body>

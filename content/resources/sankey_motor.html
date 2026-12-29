@@ -42,9 +42,10 @@
   input:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .nota{margin:0 18px 16px;color:var(--muted);font-size:.8rem;line-height:1.5}
   svg{display:block;width:100%;height:auto}
-  .leyenda{display:flex;flex-wrap:wrap;gap:12px;padding:0 18px 14px;font-size:.82rem}
+  .leyenda{display:grid;gap:6px;padding:12px 6px 8px;font-size:.95rem} .leyenda span{display:block!important} .leyenda i{margin-right:6px;vertical-align:-2px}
   .leyenda span{display:inline-flex;align-items:center;gap:6px}
   .leyenda i{width:14px;height:14px;border-radius:3px;display:inline-block}
+  @media (max-width:560px){.badge{display:none} .escena{padding:10px 4px} .panel{padding:14px 12px}}
 </style>
 </head>
 <body>
@@ -69,42 +70,43 @@
 
   <div class="cuerpo">
     <div class="escena">
-      <svg id="dib" viewBox="0 0 860 340" role="img" aria-labelledby="ttl desc">
+      <svg id="dib" viewBox="0 0 460 260" role="img" aria-labelledby="ttl desc">
         <title id="ttl">Diagrama de Sankey del reparto de la energía de un motor</title>
         <desc id="desc">Una banda de entrada, la energía del combustible, se divide en cuatro
           salidas de anchura proporcional: potencia en las ruedas, pérdidas mecánicas de la
           transmisión, calor de los gases de escape y calor evacuado por la refrigeración.</desc>
         <g id="bandas"></g>
       </svg>
+      <div class="leyenda" id="leyenda"></div>
     </div>
 
     <div class="panel">
       <div class="campo">
         <label for="caudal">Caudal de combustible <span class="valor" id="vCaudal"></span></label>
-        <input type="range" id="caudal" min="5" max="40" step="0.5" value="30.5">
+        <input type="range" id="caudal" min="5" max="40" step="0.5" value="8">
       </div>
       <div class="campo">
         <label for="pci">Poder calorífico <span class="valor" id="vPci"></span></label>
-        <input type="range" id="pci" min="6000" max="12000" step="20" value="9960">
+        <input type="range" id="pci" min="6000" max="12000" step="20" value="10700">
       </div>
       <div class="campo">
         <label for="dens">Densidad <span class="valor" id="vDens"></span></label>
-        <input type="range" id="dens" min="0.70" max="0.90" step="0.01" value="0.75">
+        <input type="range" id="dens" min="0.70" max="0.90" step="0.01" value="0.72">
       </div>
       <div class="campo">
         <label for="et">Rendimiento térmico <span class="valor" id="vEt"></span></label>
-        <input type="range" id="et" min="10" max="45" step="1" value="25">
+        <input type="range" id="et" min="10" max="45" step="1" value="28">
       </div>
       <div class="campo">
         <label for="etr">Rendimiento de la transmisión <span class="valor" id="vEtr"></span></label>
-        <input type="range" id="etr" min="80" max="100" step="1" value="95">
+        <input type="range" id="etr" min="80" max="100" step="1" value="90">
       </div>
       <div class="campo">
-        <label for="rpm">Régimen de giro <span class="valor" id="vRpm"></span></label>
-        <input type="range" id="rpm" min="500" max="8000" step="100" value="5000">
+        <label for="rpm">Velocidad de giro <span class="valor" id="vRpm"></span></label>
+        <input type="range" id="rpm" min="500" max="8000" step="100" value="4000">
       </div>
       <div class="campo">
-        <label for="rep">De las pérdidas térmicas, por el escape <span class="valor" id="vRep"></span></label>
+        <label for="rep">Pérdidas térmicas por el escape <span class="valor" id="vRep"></span></label>
         <input type="range" id="rep" min="30" max="70" step="1" value="55">
       </div>
     </div>
@@ -141,7 +143,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = {calcula
 /* ---------- interfaz ---------- */
 if (typeof document !== "undefined") (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var num = function(x,d){ return x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}); };
+  var num = function(x,d){ return x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/\./g,"\u00a0"); };
 
   function leer(){
     return {caudal:+$("caudal").value, pci:+$("pci").value, dens:+$("dens").value,
@@ -156,29 +158,20 @@ if (typeof document !== "undefined") (function(){
   ];
 
   function sankey(r){
-    var H = 250, y0 = 48, xIn = 20, xSplit = 250, xOut = 430, xTxt = 470;
+    var H = 250, y0 = 5, xIn = 5, xSplit = 255, xOut = 455, ley = [];
     var partes = [];
     partes.push('<rect x="'+xIn+'" y="'+y0+'" width="'+(xSplit-xIn)+'" height="'+H+'" fill="#c9b79a" opacity=".85"/>');
-    partes.push('<text x="'+(xIn+8)+'" y="'+(y0-14)+'" font-size="13" font-weight="700" fill="#5b4a30">'
-              + 'Combustible \u00b7 '+num(r.Pap/1000,1)+' kW</text>');
     var y = y0;
     SALIDAS.forEach(function(s, i){
       var v = r[s.k];
       var h = r.Pap > 0 ? H * v / r.Pap : 0;
-      var yc = y + h/2;
-      var yTxt = y0 + 26 + i*68;                 // ranura fija: las bandas finas tambi\u00e9n se leen
       partes.push('<rect x="'+xSplit+'" y="'+y.toFixed(2)+'" width="'+(xOut-xSplit)+'" height="'
                 + Math.max(h,1).toFixed(2)+'" fill="'+s.color+'" opacity=".9"><title>'+s.etq+': '
                 + num(v/1000,1)+' kW ('+num(r.Pap>0?100*v/r.Pap:0,1)+' %)</title></rect>');
-      partes.push('<path d="M '+xOut+' '+yc.toFixed(2)+' L '+(xTxt-14)+' '+yTxt+' L '+(xTxt-6)+' '+yTxt+'" '
-                + 'fill="none" stroke="'+s.color+'" stroke-width="1.5" opacity=".8"/>');
-      partes.push('<rect x="'+xTxt+'" y="'+(yTxt-9)+'" width="11" height="11" rx="2" fill="'+s.color+'"/>');
-      partes.push('<text x="'+(xTxt+18)+'" y="'+(yTxt+1)+'" font-size="13" fill="#24313a">'+s.etq+'</text>');
-      partes.push('<text x="'+(xTxt+18)+'" y="'+(yTxt+19)+'" font-size="13" fill="#24313a" font-weight="700">'
-                + num(v/1000,1)+' kW <tspan font-weight="400" fill="#5d6b74">('
-                + num(r.Pap>0?100*v/r.Pap:0,1)+' %)</tspan></text>');
+      ley.push('<span><i style="background:'+s.color+'"></i>'+s.etq+': <b>'+num(v/1000,1)+' kW</b> ('+num(r.Pap>0?100*v/r.Pap:0,1)+' %)</span>');
       y += h;
     });
+    $("leyenda").innerHTML = "<strong>Entran "+num(r.Pap/1000,1)+" kW con el combustible. Salen, de arriba abajo:</strong>" + ley.join("");
     return partes.join("");
   }
 
@@ -211,6 +204,14 @@ if (typeof document !== "undefined") (function(){
     $(id).addEventListener("input", pintar);
   });
   pintar();
+})();
+</script>
+<script>
+(function(){
+  var lab=document.querySelector(".lab");
+  function ajustar(){ try{ var f=window.frameElement; if(f && lab.offsetHeight) f.style.height=(lab.offsetHeight+30)+"px"; }catch(e){} }
+  if(window.ResizeObserver) new ResizeObserver(ajustar).observe(lab);
+  window.addEventListener("load",ajustar);
 })();
 </script>
 </body>

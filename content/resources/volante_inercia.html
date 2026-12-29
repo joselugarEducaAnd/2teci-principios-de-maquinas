@@ -54,6 +54,7 @@
   .aviso[hidden]{display:none}
   .nota{margin:10px 18px 16px;color:var(--muted);font-size:.8rem;line-height:1.5}
   svg{display:block;width:100%;height:auto}
+  @media (max-width:560px){.badge{display:none} .escena{padding:10px 4px} .panel{padding:14px 12px}}
 </style>
 </head>
 <body>
@@ -77,16 +78,15 @@
 
   <div class="cuerpo">
     <div class="escena">
+      <p class="nota" style="margin:4px 0 8px;font-size:.92rem;color:#24313a;text-align:center">Lo ves de frente. El eje de giro es el punto ⊙, y sale recto de la pantalla hacia ti.</p>
       <svg id="dib" viewBox="0 0 460 300" role="img" aria-labelledby="ttl desc">
         <title id="ttl">Sólido girando alrededor de su eje</title>
-        <desc id="desc">Representación del sólido seleccionado girando; la velocidad del giro
+        <desc id="desc">Sólido seleccionado, visto de frente, que gira en el plano de la pantalla. El eje de giro es un punto, perpendicular a la pantalla. La velocidad del giro
           es proporcional a la velocidad angular calculada.</desc>
         <g id="pieza" transform="translate(230,150)"></g>
-        <line x1="230" y1="30" x2="230" y2="270" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 5"/>
         <g id="marca" transform="translate(230,150)">
-          <circle r="5" cx="0" cy="0" fill="#2a295a"/>
+          <circle r="9" cx="0" cy="0" fill="#fff" stroke="#2a295a" stroke-width="2.5"/><circle r="3.5" cx="0" cy="0" fill="#2a295a"/>
         </g>
-        <text x="230" y="20" text-anchor="middle" font-size="12" fill="#5d6b74">eje de giro</text>
       </svg>
       <p class="nota" id="pie"></p>
     </div>
@@ -105,27 +105,27 @@
 
       <div class="campo">
         <label for="masa">Masa <span class="valor" id="vMasa"></span></label>
-        <input type="range" id="masa" min="1" max="200" step="0.5" value="60">
+        <input type="range" id="masa" min="1" max="200" step="0.5" value="50">
       </div>
       <div class="campo" id="cR">
         <label for="radio">Radio R <span class="valor" id="vRadio"></span></label>
-        <input type="range" id="radio" min="0.05" max="0.60" step="0.01" value="0.40">
+        <input type="range" id="radio" min="0.05" max="0.60" step="0.01" value="0.30">
       </div>
       <div class="campo" id="cL" hidden>
         <label for="largo">Longitud L <span class="valor" id="vLargo"></span></label>
         <input type="range" id="largo" min="0.20" max="2.00" step="0.05" value="1.00">
       </div>
       <div class="campo">
-        <label for="rpm">Régimen de giro <span class="valor" id="vRpm"></span></label>
+        <label for="rpm">Velocidad de giro <span class="valor" id="vRpm"></span></label>
         <input type="range" id="rpm" min="0" max="4000" step="50" value="3000">
       </div>
       <div class="campo">
         <label for="cede">Energía que cede <span class="valor" id="vCede"></span></label>
-        <input type="range" id="cede" min="0" max="20" step="0.5" value="4.5">
+        <input type="range" id="cede" min="0" max="40" step="0.5" value="20">
       </div>
       <div class="campo">
         <label for="tiempo">Tiempo para recuperar el giro <span class="valor" id="vTiempo"></span></label>
-        <input type="range" id="tiempo" min="1" max="20" step="1" value="5">
+        <input type="range" id="tiempo" min="1" max="20" step="1" value="10">
       </div>
       <div class="botones">
         <button id="btnFrenar">Ceder la energía</button>
@@ -156,8 +156,9 @@ function calcular(p){
   var frena = dE >= Ec;
   var w2 = frena ? 0 : Math.sqrt(w*w - 2*dE/I);
   var rpm2 = 60*w2/(2*Math.PI);
-  var P = p.tiempo > 0 ? dE/p.tiempo : 0;          // W para devolverle lo cedido
-  return {I:I, w:w, Ec:Ec, dE:dE, wf:w2, rpmf:rpm2, P:P, frena:frena, usa:s.usa,
+  var dEreal = Math.min(dE, Ec);                   // no puede ceder más de lo que tiene
+  var P = p.tiempo > 0 ? dEreal/p.tiempo : 0;      // W para devolverle lo cedido
+  return {I:I, w:w, Ec:Ec, dE:dE, dEreal:dEreal, wf:w2, rpmf:rpm2, P:P, frena:frena, usa:s.usa,
           formula:s.formula, etq:s.etq};
 }
 
@@ -166,7 +167,7 @@ if (typeof module !== "undefined" && module.exports) { module.exports = {calcula
 /* ---------- interfaz ---------- */
 if (typeof document !== "undefined") (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var num = function(x, d){ return x.toLocaleString("es-ES", {minimumFractionDigits:d, maximumFractionDigits:d}); };
+  var num = function(x, d){ return x.toLocaleString("es-ES", {minimumFractionDigits:d, maximumFractionDigits:d}).replace(/\./g,"\u00a0"); };
 
   var estado = {frenado:false};
 
@@ -184,7 +185,7 @@ if (typeof document !== "undefined") (function(){
       g.innerHTML = '<circle r="'+esc.toFixed(1)+'" fill="'+(hueco?"none":"#eaf1fa")+'" stroke="#2f6fb0" stroke-width="'+(hueco?10:3)+'"/>'
                   + '<line x1="0" y1="0" x2="'+esc.toFixed(1)+'" y2="0" stroke="#e67e22" stroke-width="4"/>';
     } else {
-      esc = 35 + 105*(L-0.2)/1.8;                   // semilongitud en px
+      esc = 20 + 46*(L-0.2)/1.8;                    // semilongitud en px: cabe entera al girar por un extremo
       var extremo = $("solido").value === "varilla_e";
       var x0 = extremo ? 0 : -esc, x1 = extremo ? 2*esc : esc;
       g.innerHTML = '<rect x="'+x0.toFixed(1)+'" y="-7" width="'+(x1-x0).toFixed(1)+'" height="14" rx="6" fill="#eaf1fa" stroke="#2f6fb0" stroke-width="3"/>'
@@ -214,18 +215,18 @@ if (typeof document !== "undefined") (function(){
     $("cL").hidden = r.usa !== "L";
     $("formula").textContent = r.formula;
 
-    $("oI").textContent  = num(r.I,2)+" kg·m²";
+    $("oI").textContent  = num(r.I,r.I<0.1?4:2)+" kg·m²";
     $("oW").textContent  = num(r.w,1)+" rad/s";
     $("oE").textContent  = num(r.Ec/1000,1)+" kJ";
     $("oNf").textContent = num(r.rpmf,2)+" rpm";
     $("oP").textContent  = num(r.P,0)+" W  ("+num(r.P/735.5,2)+" CV)";
 
-    $("aviso").hidden = !r.frena;
+    r.frena = r.dE > r.Ec; $("aviso").hidden = !r.frena;
     if (r.frena) $("aviso").textContent =
       "Le pides más energía de la que tiene almacenada ("+num(r.Ec/1000,1)+" kJ): el volante se para.";
 
     $("pie").textContent = r.etq + " · " + r.formula.replace("I =","I =") +
-      " · pierde " + num(p.cede,1) + " kJ y baja de " + num(p.rpm,0) + " a " + num(r.rpmf,2) + " rpm.";
+      " · pierde " + num(r.dEreal/1000,1) + " kJ y baja de " + num(p.rpm,0) + " a " + num(r.rpmf,2) + " rpm.";
 
     dibujar(r.usa, p.radio, p.largo);
     wActual = estado.frenado ? r.wf : r.w;
@@ -239,6 +240,14 @@ if (typeof document !== "undefined") (function(){
 
   pintar();
   requestAnimationFrame(animar);
+})();
+</script>
+<script>
+(function(){
+  var lab=document.querySelector(".lab");
+  function ajustar(){ try{ var f=window.frameElement; if(f && lab.offsetHeight) f.style.height=(lab.offsetHeight+30)+"px"; }catch(e){} }
+  if(window.ResizeObserver) new ResizeObserver(ajustar).observe(lab);
+  window.addEventListener("load",ajustar);
 })();
 </script>
 </body>
